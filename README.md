@@ -52,7 +52,7 @@ Todos los métodos se verifican automáticamente: cada parada se visita exactame
 | 2. Zonas + reparto óptimo + 2-opt | 5 | 64.15 | 42,528 | < 0.01 s |
 | 3. Vecino más cercano + 2-opt | 4 | 61.87 | 36,185 | < 0.01 s |
 | 4. Vecino más cercano + reparto óptimo + 2-opt | 4 | 58.23 | 35,639 | < 0.01 s |
-| 5. Evolutivo (10 semillas) | 4.1 en promedio | 57.44 en promedio (56.59 a 58.80) | 36,119 | 0.04 s |
+| 5. Evolutivo (10 semillas) | 4.2 en promedio | 54.68 en promedio (54.06 a 56.13) | 34,933 | 1.23 s |
 | 6. Búsqueda tabú | 4 | 54.43 | 35,066 | 0.52 s |
 | 7. OR-Tools (límite de 5 s) | 4 | **54.06** | **35,011** | 5.00 s |
 
