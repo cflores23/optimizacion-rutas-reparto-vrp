@@ -2,129 +2,123 @@
 
 [![Abrir en Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/drive/1ooi01bkToakAiBcHIZi1VHt1FBay_CBF#scrollTo=4761b332)
 
-Caso de estudio **reproducible** para medir cuántos kilómetros, horas y pesos se pierden cuando un negocio con reparto propio arma sus rutas a ojo, y cuánto se recupera con optimización.
+> **Resumen:** caso de estudio de optimización de rutas de reparto (VRP, *Vehicle Routing Problem*) sobre la red vial real de Xalapa, Veracruz. Compara 7 métodos, desde un despacho simple por zonas hasta búsqueda tabú y Google OR-Tools, y reporta kilómetros, vehículos, costo mensual y tiempo de cómputo. Resultado: hasta 27 % menos km que un despacho simple por zonas y alrededor de 7 % menos que una heurística sólida; en pesos, cerca de 8 % menos que el despacho simple, con supuestos de costos declarados. Disponible para proyectos remotos similares.
 
-> ⟦COMPLETAR: una frase con tu resultado real. Ejemplo: «Con ⟦N⟧ paradas en ⟦CIUDAD⟧, el algoritmo evolutivo redujo ⟦X⟧ % los km frente a agrupar por zonas.»⟧
+![Rutas optimizadas sobre la red vial de Xalapa](assets/mapa_rutas_xalapa.png)
 
----
+## Resultados en breve
 
-## Resumen
+Sobre una red vial real (OpenStreetMap), con 20 paradas de entrega y un depósito:
 
-| | |
-|---|---|
-| **Problema** | Un negocio con reparto propio (abarrotes, farmacia, agua, comida, paquetería local) arma sus rutas a ojo. Cada kilómetro de más es combustible, horas de conductor y entregas tardías. |
-| **Qué hice** | Compré cinco formas de rutear: orden de llegada, agrupar por zonas, vecino más cercano + 2-opt, zonas + reparto óptimo + 2-opt, y un algoritmo evolutivo (genético con reparto óptimo y mejora 2-opt). |
-| **Qué encontré** | Ver la sección **Resultados**. Resumen honesto: la mayor parte del ahorro viene de agrupar y repartir bien; la evolución aporta un extra menor pero consistente. |
-| **Qué falta** | Tráfico, ventanas de entrega y calles reales con sentidos y giros prohibidos. Ver **Limitaciones**. |
+- **27 % menos kilómetros** que un despacho simple por zonas (74.4 → 54.1 km al día) con Google OR-Tools. La búsqueda tabú logra casi lo mismo (54.4 km) en medio segundo.
+- **Cerca de 7 % menos kilómetros** que la mejor heurística simple (vecino más cercano + reparto óptimo + 2-opt, 58.2 km). Esta es la comparación justa, porque ya es un método bueno y barato.
+- **Cerca de 8 % menos costo operativo mensual** que el despacho simple por zonas (unos 3,000 MXN al mes en el modelo de costos de abajo). Frente a la mejor heurística simple, la ganancia en pesos es de solo 2 % aproximadamente: con tan pocas paradas, el costo lo dominan el costo fijo del vehículo y el tiempo en cada parada.
 
-### English summary
+Cuánto ahorra un negocio depende de cómo reparte hoy. Las cifras son de una sola instancia y con supuestos declarados; no son una promesa para un cliente real.
 
-This is a reproducible case study on delivery-route optimization. It compares manual-style routing, simple heuristics and an evolutionary algorithm (genetic algorithm with optimal route splitting and 2-opt local search). Results are reported against a realistic baseline (grouping stops by zone), not only against random order. Costs are example assumptions, and all limitations are listed below. I am available for remote projects: send me an anonymized list of stops and I will run a test with your data.
+## El problema
 
----
+Un negocio con reparto propio (abarrotes, farmacia, agua, comida, paquetería) suele armar sus rutas a ojo o parada por parada en una aplicación de mapas. Cada kilómetro de más es combustible, horas de conductor y entregas tardías. La pregunta de este proyecto: **¿cuánto ahorra realmente un método de ruteo mejor, y cuál conviene usar?**
 
-## Resultados
+## Datos y supuestos
 
-### 1) Caso con coordenadas reales: ⟦CIUDAD⟧
+| Elemento | Detalle |
+| :--- | :--- |
+| Ubicaciones | 1 depósito + 20 paradas en ubicaciones aproximadas de Xalapa, Veracruz (los nombres son etiquetas indicativas) |
+| Demanda | Simulada: de 1 a 3 paquetes por parada, 37 en total |
+| Flota | Vehículos idénticos con capacidad de 10 paquetes, así que se necesitan al menos 4 |
+| Distancias | Rutas más cortas por calle sobre la red vial de OpenStreetMap para conducción (OSMnx, radio de 5 km alrededor del centro). La matriz es asimétrica por las calles de un solo sentido: hasta 1.04 km de diferencia entre ir de A a B y de B a A |
+| Costos | Supuestos, no datos medidos: 250 MXN/día fijos por vehículo, combustible a 9 km/l y 24 MXN/l, conductor a 90 MXN/h, velocidad promedio de 25 km/h, 4 min por parada, 24 días laborables al mes |
 
-⟦COMPLETAR con la salida de tu cuaderno. No escribas cifras que no aparezcan ahí.⟧
+Las entregas, la demanda y los costos son simulados o supuestos. La red de calles es real.
 
-| Método | Vehículos | Km | Ahorro de km vs. zonas |
-|---|---|---|---|
-| 1. Orden de llegada | ⟦⟧ | ⟦⟧ | ⟦⟧ |
-| 2. Agrupar por zonas (despachador) | ⟦⟧ | ⟦⟧ | — |
-| 3. Vecino más cercano + 2-opt | ⟦⟧ | ⟦⟧ | ⟦⟧ |
-| 4. Zonas + reparto óptimo + 2-opt (sin evolución) | ⟦⟧ | ⟦⟧ | ⟦⟧ |
-| 5. Algoritmo evolutivo (genético + 2-opt) | ⟦⟧ | ⟦⟧ | ⟦⟧ |
+## Métodos comparados
 
-- Paradas: ⟦N⟧ · Capacidad por vehículo: ⟦⟧ · Fuente de las coordenadas: ⟦fuente y licencia⟧
-- Distancias: ⟦por calle (grafo) o Haversine × factor de calle; indica cuál⟧
-- Ahorro estimado en pesos al mes: ⟦⟧ (**con costos supuestos**; ver más abajo).
+1. **Barrido por zonas (línea base).** Las paradas se ordenan por ángulo alrededor del depósito y se cortan en rutas según la capacidad. Simula un despacho simple por sectores.
+2. **Zonas + reparto óptimo + 2-opt.** El mismo orden, con las rutas cortadas de forma óptima y luego mejoradas.
+3. **Vecino más cercano + 2-opt.** Una heurística clásica y rápida.
+4. **Vecino más cercano + reparto óptimo + 2-opt.** La heurística simple más fuerte; se usa como línea base justa.
+5. **Algoritmo evolutivo** (algoritmo genético con reparto óptimo estilo Prins y búsqueda local 2-opt), ejecutado con 10 semillas.
+6. **Búsqueda tabú** sobre el orden de visita, con reparto óptimo.
+7. **Google OR-Tools**, el solucionador de ruteo de referencia en la industria, con búsqueda local guiada y un límite de 5 segundos.
 
-### 2) Robustez: 10 escenarios sintéticos
+Todos los métodos se verifican automáticamente: cada parada se visita exactamente una vez y ningún vehículo excede su capacidad. El paso 2-opt se escribió para distancias asimétricas, porque la versión estándar supone distancias simétricas y puede ciclarse sin fin sobre una red con calles de un solo sentido.
 
-Para no quedarme con el mejor caso, repetí el experimento en 10 ciudades sintéticas (semillas 100–109, 30 paradas, capacidad 12, algoritmo con 100 generaciones y población de 40):
+## Resultados sobre la red vial real
 
-| Método | Ahorro medio de km vs. agrupar por zonas | Rango |
-|---|---|---|
-| Zonas + reparto óptimo + 2-opt (sin evolución) | 12.6 % | ⟦⟧ |
-| Algoritmo evolutivo | **16.9 %** | de 8.9 % a 29.1 % |
+| Método | Vehículos | km/día | Costo mensual (MXN) | Tiempo de cómputo |
+| :--- | :---: | :---: | :---: | :---: |
+| 1. Barrido por zonas (línea base) | 4 | 74.36 | 38,064 | < 0.01 s |
+| 2. Zonas + reparto óptimo + 2-opt | 5 | 64.15 | 42,528 | < 0.01 s |
+| 3. Vecino más cercano + 2-opt | 4 | 61.87 | 36,185 | < 0.01 s |
+| 4. Vecino más cercano + reparto óptimo + 2-opt | 4 | 58.23 | 35,639 | < 0.01 s |
+| 5. Evolutivo (10 semillas) | 4.1 en promedio | 57.44 en promedio (56.59 a 58.80) | 36,119 | 0.04 s |
+| 6. Búsqueda tabú | 4 | 54.43 | 35,066 | 0.52 s |
+| 7. OR-Tools (límite de 5 s) | 4 | **54.06** | **35,011** | 5.00 s |
 
-La evolución agrega unos **4.3 puntos porcentuales** sobre la mejor heurística sin evolución. ⟦Verifica que estas cifras coincidan con la salida de tu versión del cuaderno; si cambiaste parámetros, actualízalas.⟧
+| Método | km ahorrados vs. barrido por zonas | km ahorrados vs. mejor heurística simple (fila 4) | Costo mensual ahorrado vs. barrido por zonas |
+| :--- | :---: | :---: | :---: |
+| Búsqueda tabú | 26.8 % | 6.5 % | 7.9 % |
+| OR-Tools | 27.3 % | 7.2 % | 8.0 % |
 
-> **Lectura honesta:** comparar contra «orden de llegada» exagera el ahorro. La comparación justa es contra un despachador que agrupa por zonas, y contra heurísticas inteligentes que no usan evolución.
+Qué muestra la tabla:
 
----
+- **Una buena heurística ya captura la mayor parte del ahorro.** Las filas 3 y 4 casi no cuestan cómputo y recortan entre 17 % y 22 % de los kilómetros frente al barrido por zonas.
+- **Las metaheurísticas suman unos puntos más.** La búsqueda tabú y OR-Tools quedan a 0.4 km (0.7 %) una de otra.
+- **Menos kilómetros no siempre es más barato.** La fila 2 recorre menos kilómetros que la línea base, pero necesita un quinto vehículo, así que su costo mensual es mayor. Por eso la comparación incluye vehículos y costo, no solo distancia.
 
-## Cómo funciona
+## Prueba de robustez: 10 ciudades sintéticas
 
-1. **Datos:** coordenadas de las paradas y del depósito, y demanda de cada una.
-2. **Distancias:** ⟦matriz por calle con búsqueda en grafo, o Haversine × factor de calle⟧. Las rutas se dibujan con **A\***.
-3. **Referencias de comparación:** orden de llegada, agrupar por zonas, vecino más cercano + 2-opt y zonas + reparto óptimo + 2-opt.
-4. **Algoritmo evolutivo:** algoritmo genético (cruce por orden, mutación, elitismo) arrancado con buenas soluciones; cada recorrido se convierte en rutas con el **reparto óptimo de Prins (Split)**, que respeta la capacidad; mejora 2-opt dentro de cada ruta.
-5. **Validación automática:** cada solución debe visitar todas las paradas una vez y respetar la capacidad; A\* se verifica contra una búsqueda en anchura.
-6. **Informe:** km, horas y costo estimado, con mapa de rutas.
+Un resultado en una sola ciudad puede ser suerte. El cuaderno repite la comparación en 10 ciudades aleatorias de cuadrícula de 40×40 con 30 paradas cada una, y reporta el promedio y el rango de kilómetros ahorrados frente al barrido por zonas:
+
+| Método | Promedio | Mínimo | Máximo |
+| :--- | :---: | :---: | :---: |
+| Vecino más cercano + 2-opt | 4.5 % | -4.1 % | 13.3 % |
+| Zonas + reparto óptimo + 2-opt | 12.6 % | 7.2 % | 22.1 % |
+| Algoritmo evolutivo | 16.9 % | 8.9 % | 29.1 % |
+
+En promedio, el algoritmo evolutivo suma 4.3 puntos porcentuales sobre el mejor método sin evolución. En la primera ciudad sintética el ahorro fue de 26.2 %, pero la cifra confiable es el promedio de las 10 ciudades. En esa primera ciudad el modelo dio 11,448 MXN al mes para el despacho por zonas contra 9,576 MXN al mes para la solución evolutiva.
+
+## Limitaciones
+
+- Las paradas y la demanda son simuladas y los costos son supuestos. Sustitúyelos por datos reales antes de sacar conclusiones para un negocio.
+- La distancia no es tiempo de viaje. No hay ventanas de entrega, ni tráfico, ni tiempos de servicio distintos por cliente.
+- Es una sola instancia sobre la red real, con 20 paradas. Las filas de búsqueda tabú y OR-Tools son corridas únicas.
+- Solo vehículos idénticos: no hay flotas mixtas, varios depósitos ni turnos de conductores.
+- El ahorro depende de la línea base. Frente a un simple orden de llegada, las cifras se ven mucho mayores; por eso este proyecto compara contra un despacho por zonas y contra una heurística sólida.
 
 ## Cómo reproducirlo
 
-- **En Colab:** abre el cuaderno con el botón de arriba y ejecuta todo.
-- **En local:** Python 3.10+ y las librerías de `requirements.txt` ⟦ajusta la lista⟧.
-- Semillas fijas para que cualquiera obtenga los mismos resultados.
+1. Haz clic en el botón **Open in Colab**.
+2. Ejecuta todas las celdas. El cuaderno descarga la red de calles de OpenStreetMap (requiere internet), construye la matriz de distancias, corre todos los métodos y guarda `vrp_benchmark_xalapa.csv`.
+3. Para usar tus propias paradas, prepara un CSV con las columnas `id, lat, lon, demanda`, donde la primera fila es el depósito.
 
-## Usa tus propios datos
+Dependencias: `osmnx`, `networkx`, `numpy`, `pandas`, `matplotlib`, `folium`, `shapely`, `ortools`.
 
-Prepara un CSV con las columnas `id, lat, lon, demanda`. **La primera fila es el depósito** (demanda 0). Cambia `CAPACIDAD` y los supuestos económicos (combustible, conductor) en la celda de parámetros, y ejecuta.
+## Contenido del repositorio
 
----
+- `caso_rutas_reparto.ipynb`: el caso de estudio completo, ejecutado y con sus salidas.
+- `mis_paradas_reales.csv`: los 21 puntos (depósito + 20 paradas) con su demanda.
+- `vrp_benchmark_xalapa.csv`: la tabla comparativa que genera el cuaderno.
+- `assets/`: mapa de las rutas optimizadas.
 
-## Limitaciones (léelas antes de citar un número)
+## Trabaja conmigo
 
-- ⟦Si usas coordenadas reales: la distancia por calle puede ser una aproximación; no se modelan sentidos, giros prohibidos, pendientes ni tráfico.⟧
-- La distancia no es el tiempo: **no se modelan ventanas de entrega** ni tiempos de servicio distintos por cliente. Las herramientas comerciales sí lo hacen.
-- El reparto por capacidad es sencillo comparado con métodos para flotas grandes.
-- Los **costos son supuestos de ejemplo** (combustible, conductor, rendimiento). Para un cliente real hay que usar sus datos.
-- Los 10 escenarios sintéticos usan calles cerradas al azar sobre una cuadrícula; no representan una ciudad real.
-- Este trabajo **no demuestra resultados con clientes reales**; muestra el método y su medición.
+Construyo herramientas de planeación de rutas y reparto para negocios con flotilla propia o repartidores. Trabajo de forma remota y por contrato.
 
-## Datos y licencias
+- **Piloto de optimización de rutas.** Mándame unas 20 de tus paradas reales (o una hoja de cálculo con direcciones) y tus costos de combustible y conductor. Te devuelvo las rutas optimizadas, un mapa y una comparación contra cómo planeas hoy, con los supuestos por escrito.
+- **Herramienta de planeación de reparto.** Una aplicación web, API o tablero que recibe tus pedidos y genera las rutas del día, construida de principio a fin.
+- **Extensiones.** Ventanas de entrega, flotas mixtas, varios depósitos, tiempos de viaje a partir de datos de tráfico e integración con tus sistemas actuales.
 
-- ⟦Fuente de las coordenadas y atribución. Si usas OpenStreetMap: «© OpenStreetMap contributors», licencia ODbL.⟧
-- No se incluyen datos personales ni direcciones de personas reales.
+Clientes típicos: reparto local, farmacias, distribuidores, reparto de comida y agua, y operaciones de paquetería y mensajería.
 
-## Referencias
+**Sobre mí.** Camilo Flores. Maestro en Computación Aplicada (Inteligencia Artificial y Ciencia de Datos) y candidato a Doctor en Ciencias del Software. Combino optimización e IA eficiente con ingeniería fullstack.
 
-- Prins, C. (2004). *A simple and effective evolutionary algorithm for the vehicle routing problem.* Computers & Operations Research.
-- Hart, P. E., Nilsson, N. J., & Raphael, B. (1968). *A formal basis for the heuristic determination of minimum cost paths.* IEEE Transactions on Systems Science and Cybernetics.
-
----
-
-## 🤝 Trabajemos juntos (proyectos remotos)
-
-**Prueba de ruteo con tus paradas.** Si tu negocio tiene reparto propio y hoy arma las rutas a mano, puedo probar este método con tus datos.
-
-- **Qué necesito:** un CSV anonimizado con `id, lat, lon, demanda`, la capacidad de tus vehículos y tus costos de combustible y conductor.
-- **Qué recibes:** un informe corto con los km y las horas actuales frente a los optimizados, el mapa de rutas, el ahorro estimado **con sus supuestos** y las limitaciones.
-- **Plazo:** ⟦ej. 5 días hábiles⟧ · **Modalidad:** remoto · **Idioma:** español ⟦e inglés técnico básico⟧.
-- **Zona horaria:** ⟦ej. México, UTC−6⟧.
-
-También trabajo en optimización con computación evolutiva, visión artificial y análisis de datos.
-
-**Contacto**
-- LinkedIn: https://www.linkedin.com/in/camilo-flores-rodriguez
+- LinkedIn: https://www.linkedin.com/in/camilo-flores-rodriguez/
 - GitHub: https://github.com/cflores23
-- Correo: ⟦tu correo⟧
 
-## Estructura del repositorio
-
-```
-├── README.md
-├── ⟦caso_rutas_reparto.ipynb⟧
-├── ⟦datos/ejemplo_paradas.csv⟧
-├── ⟦requirements.txt⟧
-└── ⟦LICENSE⟧
-```
+*Palabras clave: optimización de rutas, problema de ruteo de vehículos (VRP, vehicle routing problem), reparto de última milla (last-mile delivery), logística, OR-Tools, OpenStreetMap, OSMnx, búsqueda tabú, algoritmo genético, investigación de operaciones, Python, freelance, trabajo remoto.*
 
 ## Licencia
 
-⟦Elige una (por ejemplo MIT) y agrega el archivo LICENSE.⟧
-
+MIT
