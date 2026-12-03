@@ -4,7 +4,7 @@
 
 > **Resumen:** caso de estudio de optimización de rutas de reparto (VRP, *Vehicle Routing Problem*) sobre la red vial real de Xalapa, Veracruz. Compara 7 métodos, desde un despacho simple por zonas hasta búsqueda tabú y Google OR-Tools, y reporta kilómetros, vehículos, costo mensual y tiempo de cómputo. Resultado: hasta 27 % menos km que un despacho simple por zonas y alrededor de 7 % menos que una heurística sólida; en pesos, cerca de 8 % menos que el despacho simple, con supuestos de costos declarados. Disponible para proyectos remotos similares.
 
-![Rutas optimizadas sobre la red vial de Xalapa](assets/mapa_rutas_xalapa.png)
+![Rutas optimizadas sobre la red vial de Xalapa](assets/mapa.png)
 
 ## Resultados en breve
 
