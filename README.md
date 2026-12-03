@@ -1,6 +1,6 @@
 # 🚚 Rutas de reparto con algoritmos evolutivos: cuánto se pierde ruteando a mano
 
-[![Abrir en Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/drive/1ooi01bkToakAiBcHIZi1VHt1FBay_CBF)
+[![Abrir en Colab](https://colab.research.google.com/assets/colab-badge.svg)]([https://colab.research.google.com/drive/1ooi01bkToakAiBcHIZi1VHt1FBay_CBF](https://colab.research.google.com/drive/1ooi01bkToakAiBcHIZi1VHt1FBay_CBF#scrollTo=4761b332))
 
 Caso de estudio **reproducible** para medir cuántos kilómetros, horas y pesos se pierden cuando un negocio con reparto propio arma sus rutas a ojo, y cuánto se recupera con optimización.
 
